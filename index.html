@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProctorGuard AI — Secure Exam & Interview Proctoring System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .no-copy { user-select: none; -webkit-user-select: none; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- TOP WARNING BANNER -->
+  <div id="overlayBanner" class="hidden fixed top-0 left-0 right-0 z-50 bg-red-600 text-white text-center py-4 px-4 shadow-2xl border-b-4 border-red-300 animate-pulse">
+    <div class="text-xl md:text-3xl font-extrabold tracking-wide uppercase" id="overlayTitle">EXAM WARNING</div>
+    <div class="text-sm md:text-base font-medium mt-1" id="overlaySubtitle">Warning 1 of 5</div>
+  </div>
+
+  <!-- HEADER -->
+  <header id="mainHeader" class="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-40 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-indigo-600/30">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight text-white">ProctorGuard AI</h1>
+          <p class="text-xs text-slate-400">Secure Exam & Interview Proctoring</p>
+        </div>
+      </div>
+
+      <!-- Quick Join Code Bar -->
+      <div class="flex items-center gap-2 bg-slate-800/90 p-1.5 rounded-xl border border-slate-700">
+        <i class="fa-solid fa-key text-indigo-400 pl-2"></i>
+        <input id="topJoinCode" type="text" placeholder="Code (e.g. EX-4821)"
+          class="bg-transparent text-sm text-white placeholder-slate-400 px-2 py-1 focus:outline-none w-40 md:w-48 uppercase" />
+        <button onclick="quickJoinFromTop()"
+          class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+          Join Session
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+
+    <!-- VIEW 1: LANDING / MODE SELECTION -->
+    <section id="viewHome" class="space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-3 pt-4">
+        <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
+          AI Camera Detection • Voice Alert • Tab & Screen Lock
+        </span>
+        <h2 class="text-3xl md:text-4xl font-extrabold text-white">
+          Do You Want to Conduct an Exam or an Interview?
+        </h2>
+        <p class="text-slate-400 text-sm md:text-base">
+          Choose Exam or Interview below to set up questions, or enter your session code above.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto pt-2">
+        <!-- EXAM CARD -->
+        <div onclick="openSetup('EXAM')"
+          class="group cursor-pointer bg-slate-900 border border-slate-800 hover:border-indigo-500 rounded-2xl p-7 transition-all hover:shadow-xl hover:shadow-indigo-500/10 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-2xl group-hover:scale-110 transition">
+              <i class="fa-solid fa-file-signature"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-white">Conduct an Exam</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Create timed MCQ or written exams with auto-grading, strict fullscreen lock, and tab-switch tracking.
+            </p>
+          </div>
+          <div class="pt-6 flex items-center text-indigo-400 font-semibold text-sm group-hover:translate-x-1 transition">
+            Setup Exam Session <i class="fa-solid fa-arrow-right ml-2"></i>
+          </div>
+        </div>
+
+        <!-- INTERVIEW CARD -->
+        <div onclick="openSetup('INTERVIEW')"
+          class="group cursor-pointer bg-slate-900 border border-slate-800 hover:border-emerald-500 rounded-2xl p-7 transition-all hover:shadow-xl hover:shadow-emerald-500/10 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl group-hover:scale-110 transition">
+              <i class="fa-solid fa-user-tie"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-white">Conduct an Interview</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Run technical or HR assessments with descriptive prompts and camera presence monitoring.
+            </p>
+          </div>
+          <div class="pt-6 flex items-center text-emerald-400 font-semibold text-sm group-hover:translate-x-1 transition">
+            Setup Interview Session <i class="fa-solid fa-arrow-right ml-2"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Demo Buttons -->
+      <div class="max-w-4xl mx-auto bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="text-sm text-slate-300">
+          <i class="fa-solid fa-bolt text-amber-400 mr-2"></i> Quick Demo Codes (Click to Try Instantly):
+        </div>
+        <div class="flex gap-2">
+          <button onclick="loadDemoSession('EXAM')" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-2 rounded-lg font-medium transition">
+            Try Demo Exam (EX-DEMO)
+          </button>
+          <button onclick="loadDemoSession('INTERVIEW')" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg font-medium transition">
+            Try Demo Interview (IN-DEMO)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ORGANIZER SETUP -->
+    <section id="viewSetup" class="hidden max-w-4xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <span id="setupBadge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-indigo-500/20 text-indigo-300">SETUP</span>
+          <h2 id="setupHeading" class="text-2xl font-bold text-white mt-1">Configure Your Session</h2>
+        </div>
+        <button onclick="goHome()" class="text-sm text-slate-400 hover:text-white">
+          <i class="fa-solid fa-arrow-left mr-1"></i> Back
+        </button>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
+        <div class="grid md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Organizer Name</label>
+            <input id="orgName" type="text" placeholder="e.g. Prof. Sharma"
+              class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Result Receiver Email *</label>
+            <input id="orgEmail" type="email" placeholder="results@yourdomain.com"
+              class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Session Title *</label>
+            <input id="sessionTitle" type="text" placeholder="e.g. Frontend Assessment"
+              class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Duration (Minutes)</label>
+            <input id="sessionDuration" type="number" value="15" min="1" max="180"
+              class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <div class="border-t border-slate-800 pt-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white">Questions (<span id="qCount">0</span>)</h3>
+            <div class="flex gap-2">
+              <button onclick="addQuestionField('MCQ')" class="text-xs bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded-lg font-semibold text-white">
+                + Add MCQ
+              </button>
+              <button onclick="addQuestionField('TEXT')" class="text-xs bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-lg font-semibold text-white">
+                + Add Written Q
+              </button>
+            </div>
+          </div>
+          <div id="questionsContainer" class="space-y-4"></div>
+        </div>
+
+        <div class="pt-4 flex justify-end">
+          <button onclick="createSession()"
+            class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-6 py-3 rounded-xl shadow-lg transition">
+            Generate Session Code <i class="fa-solid fa-rocket ml-2"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Generated Box -->
+      <div id="generatedBox" class="hidden bg-emerald-950/50 border border-emerald-500/40 rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+          <div>
+            <span class="text-xs font-bold text-emerald-400 uppercase">Session Ready!</span>
+            <h4 class="text-xl font-bold text-white mt-0.5">Share this code with your candidate</h4>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-900 px-4 py-2.5 rounded-xl border border-emerald-500/40">
+            <span id="generatedCodeText" class="text-xl font-mono font-extrabold text-emerald-400 tracking-wider">EX-0000</span>
+            <button onclick="copySessionCode()" class="text-slate-400 hover:text-white ml-2">
+              <i class="fa-regular fa-copy"></i>
+            </button>
+          </div>
+        </div>
+        <button onclick="startAsCandidateWithCode()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+          Launch Candidate Portal Now →
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CANDIDATE JOIN -->
+    <section id="viewCandidateJoin" class="hidden max-w-xl mx-auto">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <span id="joinModeBadge" class="text-xs font-bold px-2.5 py-1 rounded bg-indigo-500/20 text-indigo-300 uppercase">EXAM</span>
+            <h2 id="joinSessionTitle" class="text-2xl font-bold text-white mt-1">Session Title</h2>
+            <p id="joinOrgInfo" class="text-xs text-slate-400">Conducted by Organizer</p>
+          </div>
+          <button onclick="goHome()" class="text-xs text-slate-400 hover:text-white">Cancel</button>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Candidate Full Name *</label>
+            <input id="candName" type="text" placeholder="Enter your full name"
+              class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Candidate Email *</label>
+            <input id="candEmail" type="email" placeholder="you@example.com"
+              class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-4 space-y-2 text-xs text-slate-300">
+          <div class="font-bold text-amber-400 uppercase"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Proctoring Rules:</div>
+          <ul class="list-disc pl-4 space-y-1 text-slate-400">
+            <li>Webcam must remain ON and your face clearly visible.</li>
+            <li>Fullscreen mode and tab tracking active. Max 5 warnings.</li>
+          </ul>
+        </div>
+
+        <button onclick="beginProctoredSession()"
+          class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl shadow-lg transition">
+          Enable Camera & Start Session
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 4: ACTIVE SESSION -->
+    <section id="viewActiveSession" class="hidden">
+      <div class="grid lg:grid-cols-4 gap-6">
+        <div class="lg:col-span-3 space-y-5">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span id="activeModeTag" class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">EXAM</span>
+              <h2 id="activeTitle" class="text-xl font-bold text-white mt-1">Assessment</h2>
+              <p id="activeCandLabel" class="text-xs text-slate-400">Candidate</p>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="text-right">
+                <div class="text-[11px] text-slate-400 uppercase">Time Remaining</div>
+                <div id="timerDisplay" class="text-2xl font-mono font-extrabold text-emerald-400">15:00</div>
+              </div>
+              <button onclick="submitSession(false)"
+                class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition">
+                Submit
+              </button>
+            </div>
+          </div>
+          <div id="activeQuestionsList" class="space-y-4"></div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 sticky top-20">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-400 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> Live Proctor
+              </span>
+              <span id="warningCounterBadge" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-amber-400 border border-slate-700">
+                Warnings: 0 / 5
+              </span>
+            </div>
+            <div class="relative rounded-xl overflow-hidden bg-black aspect-video border border-slate-700">
+              <video id="proctorVideo" autoplay muted playsinline class="w-full h-full object-cover scale-x-[-1]"></video>
+              <canvas id="motionCanvas" width="64" height="48" class="hidden"></canvas>
+              <div id="camStatusTag" class="absolute bottom-2 left-2 bg-black/70 text-[11px] px-2 py-0.5 rounded text-emerald-400 font-medium">
+                <i class="fa-solid fa-eye mr-1"></i> Active
+              </div>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-slate-400 mb-1.5">Violation Log</div>
+              <div id="violationLogList" class="max-h-48 overflow-y-auto space-y-1.5 text-xs bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-slate-400">
+                <div class="text-slate-500 italic">No violations detected.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: RESULT -->
+    <section id="viewResult" class="hidden max-w-2xl mx-auto">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-5">
+        <div id="resultIcon" class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-3xl mx-auto">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div>
+          <h2 id="resultHeading" class="text-2xl font-extrabold text-white">Session Submitted Successfully</h2>
+          <p id="resultSubtext" class="text-sm text-slate-400 mt-1">Your responses have been recorded.</p>
+        </div>
+        <div class="grid grid-cols-3 gap-3 bg-slate-950 p-4 rounded-xl border border-slate-800 text-left">
+          <div>
+            <div class="text-[11px] text-slate-400 uppercase">MCQ Score</div>
+            <div id="resScore" class="text-lg font-bold text-white">0 / 0</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400 uppercase">Warnings</div>
+            <div id="resWarnings" class="text-lg font-bold text-amber-400">0 / 5</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400 uppercase">Status</div>
+            <div id="resEmailStatus" class="text-xs font-semibold text-indigo-400 mt-1">Done</div>
+          </div>
+        </div>
+        <div id="resultDetailsBox" class="text-left bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs text-slate-300 space-y-2 max-h-60 overflow-y-auto"></div>
+        <button onclick="goHome()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-6 py-2.5 rounded-xl text-sm">
+          Return to Home
+        </button>
+      </div>
+    </section>
+
+  </main>
+  <script>
+    let currentSetupMode = 'EXAM';
+    let sessionsDB = JSON.parse(localStorage.getItem('pg_sessions') || '{}');
+    let activeSession = null;
+    let candidateInfo = { name: '', email: '' };
+    let isProctoringActive = false;
+    let warningCount = 0;
+    const MAX_WARNINGS = 5;
+    let violations = [];
+    let timerInterval = null;
+    let presenceInterval = null;
+    let cameraStream = null;
+    let lastFrameData = null;
+
+    function hideAllViews() {
+      ['viewHome', 'viewSetup', 'viewCandidateJoin', 'viewActiveSession', 'viewResult'].forEach(id => {
+        const el = document.getElementById(id);
+        if(el) el.classList.add('hidden');
+      });
+    }
+
+    function goHome() {
+      stopProctoring();
+      hideAllViews();
+      document.getElementById('viewHome').classList.remove('hidden');
+      document.getElementById('mainHeader').classList.remove('hidden');
+    }
+
+    function openSetup(mode) {
+      currentSetupMode = mode;
+      hideAllViews();
+      document.getElementById('viewSetup').classList.remove('hidden');
+      document.getElementById('generatedBox').classList.add('hidden');
+
+      const badge = document.getElementById('setupBadge');
+      const heading = document.getElementById('setupHeading');
+      if (mode === 'EXAM') {
+        badge.textContent = 'EXAM SETUP';
+        heading.textContent = 'Create a Proctored Exam';
+      } else {
+        badge.textContent = 'INTERVIEW SETUP';
+        heading.textContent = 'Create a Proctored Interview';
+      }
+
+      document.getElementById('questionsContainer').innerHTML = '';
+      addQuestionField(mode === 'EXAM' ? 'MCQ' : 'TEXT');
+    }
+
+    function addQuestionField(type) {
+      const container = document.getElementById('questionsContainer');
+      const index = container.children.length + 1;
+      const div = document.createElement('div');
+      div.className = 'q-item bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3';
+      div.dataset.type = type;
+
+      if (type === 'MCQ') {
+        div.innerHTML = `
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-indigo-400">Question #${index} (MCQ)</span>
+            <button onclick="this.closest('.q-item').remove(); updateQCount();" class="text-xs text-red-400 hover:underline">Remove</button>
+          </div>
+          <input type="text" placeholder="Enter question prompt..." class="q-text w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" placeholder="Option A" class="q-opt bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+            <input type="text" placeholder="Option B" class="q-opt bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+            <input type="text" placeholder="Option C" class="q-opt bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+            <input type="text" placeholder="Option D" class="q-opt bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs text-slate-400">Correct Option:</label>
+            <select class="q-correct bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white">
+              <option value="0">Option A</option><option value="1">Option B</option><option value="2">Option C</option><option value="3">Option D</option>
+            </select>
+          </div>`;
+      } else {
+        div.innerHTML = `
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-emerald-400">Question #${index} (Written)</span>
+            <button onclick="this.closest('.q-item').remove(); updateQCount();" class="text-xs text-red-400 hover:underline">Remove</button>
+          </div>
+          <textarea rows="2" placeholder="Enter question..." class="q-text w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>`;
+      }
+      container.appendChild(div);
+      updateQCount();
+    }
+
+    function updateQCount() {
+      document.getElementById('qCount').textContent = document.getElementById('questionsContainer').children.length;
+    }
+
+    function createSession() {
+      const orgName = document.getElementById('orgName').value.trim() || 'Organizer';
+      const orgEmail = document.getElementById('orgEmail').value.trim() || 'admin@example.com';
+      const title = document.getElementById('sessionTitle').value.trim();
+      const duration = parseInt(document.getElementById('sessionDuration').value) || 15;
+
+      if (!title) {
+        alert('Please enter a Session Title.');
+        return;
+      }
+
+      const qItems = document.querySelectorAll('.q-item');
+      if (qItems.length === 0) {
+        alert('Please add at least one question.');
+        return;
+      }
+
+      const questions = [];
+      qItems.forEach(item => {
+        const type = item.dataset.type;
+        const text = item.querySelector('.q-text').value.trim();
+        if (!text) return;
+        if (type === 'MCQ') {
+          const opts = Array.from(item.querySelectorAll('.q-opt')).map(i => i.value.trim() || 'Option');
+          const correct = parseInt(item.querySelector('.q-correct').value);
+          questions.push({ type, text, options: opts, correct });
+        } else {
+          questions.push({ type, text });
+        }
+      });
+
+      const prefix = currentSetupMode === 'EXAM' ? 'EX' : 'IN';
+      const code = `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      sessionsDB[code] = { code, mode: currentSetupMode, orgName, orgEmail, title, duration, questions };
+      localStorage.setItem('pg_sessions', JSON.stringify(sessionsDB));
+
+      document.getElementById('generatedCodeText').textContent = code;
+      document.getElementById('generatedBox').classList.remove('hidden');
+    }
+
+    function copySessionCode() {
+      navigator.clipboard.writeText(document.getElementById('generatedCodeText').textContent);
+      alert('Session Code copied!');
+    }
+
+    function startAsCandidateWithCode() {
+      openCandidateJoin(document.getElementById('generatedCodeText').textContent);
+    }
+
+    function loadDemoSession(mode) {
+      const code = mode === 'EXAM' ? 'EX-DEMO' : 'IN-DEMO';
+      sessionsDB[code] = {
+        code, mode,
+        orgName: 'Demo Organizer',
+        orgEmail: 'demo@example.com',
+        title: mode === 'EXAM' ? 'Demo MCQ Assessment' : 'Demo Technical Interview',
+        duration: 10,
+        questions: mode === 'EXAM' ? [
+          { type: 'MCQ', text: 'Which tag is used for main heading in HTML?', options: ['<h1>', '<p>', '<a>', '<div>'], correct: 0 },
+          { type: 'TEXT', text: 'Explain responsive web design.' }
+        ] : [
+          { type: 'TEXT', text: 'Introduce yourself and talk about your tech stack.' }
+        ]
+      };
+      localStorage.setItem('pg_sessions', JSON.stringify(sessionsDB));
+      openCandidateJoin(code);
+    }
+
+    function quickJoinFromTop() {
+      const code = document.getElementById('topJoinCode').value.trim().toUpperCase();
+      if (!code) {
+        alert('Please enter a session code.');
+        return;
+      }
+      openCandidateJoin(code);
+    }
+
+    function openCandidateJoin(code) {
+      sessionsDB = JSON.parse(localStorage.getItem('pg_sessions') || '{}');
+      const session = sessionsDB[code];
+      if (!session) {
+        alert('Invalid Session Code! Please create a session first or use EX-DEMO / IN-DEMO.');
+        return;
+      }
+      activeSession = session;
+      hideAllViews();
+      document.getElementById('viewCandidateJoin').classList.remove('hidden');
+      document.getElementById('joinModeBadge').textContent = session.mode;
+      document.getElementById('joinSessionTitle').textContent = session.title;
+      document.getElementById('joinOrgInfo').textContent = `Conducted by ${session.orgName} • Duration: ${session.duration} mins`;
+    }
+
+    async function beginProctoredSession() {
+      const name = document.getElementById('candName').value.trim();
+      const email = document.getElementById('candEmail').value.trim();
+      if (!name || !email) {
+        alert('Please enter your Name and Email.');
+        return;
+      }
+      candidateInfo = { name, email };
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        document.getElementById('proctorVideo').srcObject = cameraStream;
+      } catch (err) {
+        alert('Camera access is required to proceed.');
+        return;
+      }
+
+      try {
+        if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch (e) {}
+
+      hideAllViews();
+      document.getElementById('mainHeader').classList.add('hidden');
+      document.getElementById('viewActiveSession').classList.remove('hidden');
+      document.getElementById('activeModeTag').textContent = activeSession.mode;
+      document.getElementById('activeTitle').textContent = activeSession.title;
+      document.getElementById('activeCandLabel').textContent = `Candidate: ${name}`;
+
+      renderQuestions();
+      warningCount = 0;
+      violations = [];
+      isProctoringActive = true;
+      updateWarningUI();
+
+      startTimer(activeSession.duration * 60);
+      startCameraPresenceMonitor();
+      attachAntiCheatListeners();
+    }
+
+    function renderQuestions() {
+      const list = document.getElementById('activeQuestionsList');
+      list.innerHTML = '';
+      activeSession.questions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3';
+        if (q.type === 'MCQ') {
+          const optsHtml = q.options.map((opt, oIdx) => `
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-indigo-500 cursor-pointer transition">
+              <input type="radio" name="ans_${idx}" value="${oIdx}" class="accent-indigo-500" />
+              <span class="text-sm text-slate-200">${opt}</span>
+            </label>
+          `).join('');
+          card.innerHTML = `<div class="no-copy font-semibold text-white">Q${idx + 1}. ${q.text}</div><div class="no-copy space-y-2">${optsHtml}</div>`;
+        } else {
+          card.innerHTML = `<div class="no-copy font-semibold text-white">Q${idx + 1}. ${q.text}</div><textarea id="ans_text_${idx}" rows="4" placeholder="Type answer here..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>`;
+        }
+        list.appendChild(card);
+      });
+    }
+
+    function triggerViolation(reason) {
+      if (!isProctoringActive) return;
+      warningCount++;
+      const timeStr = new Date().toLocaleTimeString();
+      violations.push(`[${timeStr}] ${reason}`);
+      updateWarningUI();
+      showBanner(`WARNING (${warningCount}/${MAX_WARNINGS})`, reason);
+
+      if (warningCount >= MAX_WARNINGS) {
+        setTimeout(() => submitSession(true), 1500);
+      }
+    }
+
+    function updateWarningUI() {
+      document.getElementById('warningCounterBadge').textContent = `Warnings: ${warningCount} / ${MAX_WARNINGS}`;
+      const logBox = document.getElementById('violationLogList');
+      if (violations.length > 0) {
+        logBox.innerHTML = violations.map(v => `<div class="text-red-400 border-b border-slate-800 pb-1">${v}</div>`).join('');
+      }
+    }
+
+    function showBanner(title, subtitle) {
+      const banner = document.getElementById('overlayBanner');
+      document.getElementById('overlayTitle').textContent = title;
+      document.getElementById('overlaySubtitle').textContent = subtitle;
+      banner.classList.remove('hidden');
+      setTimeout(() => banner.classList.add('hidden'), 3500);
+    }
+
+    function handleVisibilityChange() { if (document.hidden) triggerViolation('Tab switch detected!'); }
+    function handleWindowBlur() { triggerViolation('Window focus lost!'); }
+    function handleFullscreenChange() { if (!document.fullscreenElement && isProctoringActive) triggerViolation('Exited fullscreen!'); }
+
+    function attachAntiCheatListeners() {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+      window.addEventListener('blur', handleWindowBlur);
+      document.addEventListener('fullscreenchange', handleFullscreenChange);
+    }
+
+    function removeAntiCheatListeners() {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('blur', handleWindowBlur);
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    }
+
+    function startCameraPresenceMonitor() {
+      const video = document.getElementById('proctorVideo');
+      const canvas = document.getElementById('motionCanvas');
+      const ctx = canvas.getContext('2d');
+
+      presenceInterval = setInterval(() => {
+        if (!isProctoringActive || video.readyState !== 4) return;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const frame = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let sum = 0;
+        for (let i = 0; i < frame.length; i += 4) {
+          sum += (frame[i] + frame[i+1] + frame[i+2]) / 3;
+        }
+        if ((sum / (canvas.width * canvas.height)) < 10) {
+          triggerViolation('Camera lens blocked or room too dark!');
+        }
+      }, 4000);
+    }
+
+    function startTimer(seconds) {
+      let remaining = seconds;
+      const display = document.getElementById('timerDisplay');
+      timerInterval = setInterval(() => {
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (remaining <= 0) {
+          clearInterval(timerInterval);
+          submitSession(false);
+        }
+        remaining--;
+      }, 1000);
+    }
+
+    function stopProctoring() {
+      isProctoringActive = false;
+      clearInterval(timerInterval);
+      clearInterval(presenceInterval);
+      removeAntiCheatListeners();
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function submitSession(autoTerminated) {
+      if (!isProctoringActive) return;
+      stopProctoring();
+
+      let mcqTotal = 0;
+      let mcqCorrect = 0;
+      const transcript = [];
+
+      activeSession.questions.forEach((q, idx) => {
+        if (q.type === 'MCQ') {
+          mcqTotal++;
+          const selected = document.querySelector(`input[name="ans_${idx}"]:checked`);
+          const val = selected ? parseInt(selected.value) : -1;
+          const isRight = val === q.correct;
+          if (isRight) mcqCorrect++;
+          transcript.push(`Q${idx + 1}: ${q.text}\nAnswer: ${val >= 0 ? q.options[val] : 'Not Answered'}`);
+        } else {
+          const textVal = document.getElementById(`ans_text_${idx}`)?.value.trim() || 'Not Answered';
+          transcript.push(`Q${idx + 1}: ${q.text}\nAnswer: ${textVal}`);
+        }
+      });
+
+      hideAllViews();
+      document.getElementById('mainHeader').classList.remove('hidden');
+      document.getElementById('viewResult').classList.remove('hidden');
+
+      document.getElementById('resScore').textContent = mcqTotal > 0 ? `${mcqCorrect} / ${mcqTotal}` : 'N/A';
+      document.getElementById('resWarnings').textContent = `${warningCount} / ${MAX_WARNINGS}`;
+      document.getElementById('resultDetailsBox').innerHTML = `
+        <div><strong>Candidate:</strong> ${candidateInfo.name} (${candidateInfo.email})</div>
+        <div><strong>Session:</strong> ${activeSession.title}</div>
+        <div><strong>Violations:</strong> ${violations.length ? violations.join(' | ') : 'None'}</div>
+      `;
+    }
+  </script>
+</body>
+</html>
